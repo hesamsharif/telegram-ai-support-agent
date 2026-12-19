@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>پنل پشتیبانی فنی هوشمند</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="/static/styles.css?v=16" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header id="main-header" class="top-header">
+      <div class="header-title-wrap">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <div>
+          <h1>پشتیبان فنی هوشمند</h1>
+          <div class="subtitle-row">
+            <span class="live-dot" aria-hidden="true"></span>
+            <div id="header-subtitle" class="subtitle">در حال اتصال</div>
+          </div>
+        </div>
+      </div>
+      <button id="btn-refresh-global" class="icon-btn" title="به‌روزرسانی" aria-label="به‌روزرسانی">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+      </button>
+    </header>
+
+    <!-- Auth Error Banner -->
+    <div id="auth-error" class="auth-error hidden">
+      <div class="auth-error-card">
+        <h3>دسترسی تایید نشد</h3>
+        <p id="auth-error-msg">این وب‌اپ باید از داخل بات تلگرام (<span class="ltr-inline" dir="ltr">@YourControlBot</span>) توسط ادمین باز شود.</p>
+      </div>
+    </div>
+
+    <!-- Main Tab Views -->
+    <main id="main-views" class="main-views">
+      <!-- 1. Inbox -->
+      <section id="view-inbox" class="tab-view active">
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <span class="stat-label">خوانده‌نشده</span>
+            <strong id="stat-unread" class="stat-val accent-cyan">—</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">در انتظار تایید</span>
+            <strong id="stat-pending" class="stat-val accent-amber">0</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">دیتابیس دانش</span>
+            <strong id="stat-kb" class="stat-val accent-emerald">0</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">حالت ایجنت</span>
+            <strong id="stat-mode" class="stat-val">تایید</strong>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-row">
+            <div class="input-icon-wrap">
+              <svg class="input-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="inbox-search" type="search" placeholder="جستجوی نام یا یوزرنیم" />
+            </div>
+            <button id="btn-resolve-user" class="btn-primary small">جستجو</button>
+          </div>
+          <div class="filter-pills">
+            <span id="pill-glass-lens" class="pill-glass-lens" aria-hidden="true"></span>
+            <button class="pill active" data-filter="all">همه پیوی‌ها</button>
+            <button class="pill" data-filter="unread">خوانده‌نشده</button>
+          </div>
+        </div>
+        <div id="inbox-list" class="list-container"></div>
+      </section>
+
+      <!-- 2. Pending Drafts -->
+      <section id="view-drafts" class="tab-view">
+        <div class="section-head">
+          <h2>پیش‌نویس‌های در انتظار تایید</h2>
+          <button id="btn-refresh-drafts" class="btn-secondary small">به‌روزرسانی</button>
+        </div>
+        <div id="drafts-bulk-bar" class="draft-actions mb-8 hidden">
+          <button id="btn-approve-all" class="btn-emerald small">تایید و ارسال همه</button>
+          <button id="btn-reject-all" class="btn-danger small">رد همه پیش‌نویس‌ها</button>
+        </div>
+        <div id="drafts-list" class="list-container"></div>
+      </section>
+
+      <!-- 3. Knowledge Base -->
+      <section id="view-kb" class="tab-view">
+        <div class="kb-learn-card glass-card">
+          <h3>آموزش مورد جدید به دیتابیس</h3>
+          <input id="kb-new-q" type="text" placeholder="سوال متداول هنرجو..." />
+          <textarea id="kb-new-a" rows="3" placeholder="پاسخ استاندارد پشتیبانی..."></textarea>
+          <div class="row-gap">
+            <input id="kb-new-cat" type="text" placeholder="دسته (اختیاری)" />
+            <button id="btn-kb-add" class="btn-primary">ذخیره در دیتابیس</button>
+          </div>
+        </div>
+        <div class="search-row mt-10">
+          <input id="kb-search" type="search" placeholder="جستجو در دیتابیس دانش..." />
+          <button id="btn-kb-search" class="btn-secondary small">جستجو</button>
+        </div>
+        <div id="kb-list" class="list-container mt-10"></div>
+      </section>
+
+      <!-- 4. Settings -->
+      <section id="view-settings" class="tab-view">
+        <div class="glass-card">
+          <h3>حساب متصل</h3>
+          <div id="settings-account" class="muted small-text">در حال بارگذاری...</div>
+        </div>
+        <div class="glass-card mt-10">
+          <h3>حالت پاسخ‌گویی</h3>
+          <p class="muted small-text">در حالت نیمه‌خودکار، پیش‌نویس پاسخ‌ها ابتدا برای تایید شما ارسال می‌شوند.</p>
+          <div class="mode-switch">
+            <button id="btn-mode-approve" class="mode-btn">نیمه‌خودکار (Approve)</button>
+            <button id="btn-mode-auto" class="mode-btn">تمام‌خودکار (Auto)</button>
+          </div>
+        </div>
+        <div class="glass-card mt-10">
+          <div class="row-between">
+            <h3>گروه‌های پشتیبانی تحت نظر</h3>
+            <button id="btn-save-groups" class="btn-primary small">ذخیره گروه‌ها</button>
+          </div>
+          <div id="groups-list" class="groups-list mt-10"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Full Chat View -->
+    <section id="view-chat" class="chat-overlay hidden">
+      <header class="chat-header">
+        <button id="btn-chat-back" class="icon-btn" title="بازگشت" aria-label="بازگشت">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+        <div id="chat-peer-avatar" class="avatar sm">؟</div>
+        <div class="chat-peer-info">
+          <div id="chat-peer-name" class="peer-name">کاربر</div>
+          <div id="chat-peer-sub" class="peer-sub ltr-inline" dir="ltr">@username</div>
+        </div>
+      </header>
+      <div class="chat-ai-bar">
+        <button id="btn-ai-draft" class="btn-ai" title="پیشنهاد پاسخ">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span>پیشنهاد پاسخ</span>
+        </button>
+        <button id="btn-analyze-chat" class="btn-analyze" title="تحلیل و یادگیری چت">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          <span>تحلیل و یادگیری</span>
+        </button>
+      </div>
+
+      <!-- Fullscreen AI Draft Editor -->
+      <div id="ai-panel" class="ai-panel hidden">
+        <div class="ai-panel-head">
+          <div class="row-gap">
+            <span id="ai-badge-cat" class="badge">دسته</span>
+            <span id="ai-badge-conf" class="badge badge-green">95%</span>
+            <span id="ai-badge-app" class="badge badge-muted"></span>
+          </div>
+          <button id="btn-ai-close" class="icon-btn small" aria-label="بستن">✕</button>
+        </div>
+        <div id="ai-question-preview" class="ai-question-preview hidden">
+          <span class="ai-q-label">سوال کاربر:</span>
+          <span id="ai-question-text"></span>
+        </div>
+        <textarea id="ai-draft-text" rows="8" placeholder="پیشنهاد پاسخ AI..."></textarea>
+
+        <!-- Recommended Forwards from KB -->
+        <div id="ai-forwards-wrap" class="ai-forwards-wrap hidden">
+          <div class="small-text muted mb-4">فایل‌ها/پیام‌های پیشنهادی برای فروارد (بر اساس آموزش قبلی):</div>
+          <div id="ai-forwards-list" class="forwards-chips"></div>
+        </div>
+
+        <div class="ai-panel-actions">
+          <label class="checkbox-label">
+            <input id="ai-learn-toggle" type="checkbox" checked />
+            <span>ذخیره در دیتابیس</span>
+          </label>
+          <div class="row-gap">
+            <button id="btn-ai-copy" class="btn-secondary small">انتقال به کادر</button>
+            <button id="btn-ai-send" class="btn-primary small">ارسال پاسخ</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Messages List -->
+      <div id="chat-messages" class="chat-messages"></div>
+
+      <!-- Reply Preview Strip -->
+      <div id="reply-strip" class="strip hidden">
+        <div class="strip-text">
+          <span class="strip-label">در پاسخ به:</span>
+          <span id="reply-strip-content"></span>
+        </div>
+        <button id="btn-cancel-reply" class="icon-btn small" aria-label="لغو پاسخ">✕</button>
+      </div>
+
+      <!-- Attachment Preview Strip -->
+      <div id="attach-strip" class="strip attach-strip hidden">
+        <div class="attach-info">
+          <img id="attach-thumb" class="attach-thumb hidden" alt="" />
+          <div>
+            <div id="attach-name" class="attach-name"></div>
+            <label class="checkbox-label small-text">
+              <input id="attach-as-doc" type="checkbox" />
+              <span>ارسال به صورت فایل (بدون افت کیفیت)</span>
+            </label>
+          </div>
+        </div>
+        <button id="btn-cancel-attach" class="icon-btn small" aria-label="حذف پیوست">✕</button>
+      </div>
+
+      <!-- Sleek Capsule Composer Bar -->
+      <footer class="composer-wrap">
+        <div class="composer">
+          <input id="file-photo" type="file" accept="image/*" class="hidden" />
+          <input id="file-media" type="file" accept="video/*,audio/*,.pdf,.zip,.rar,.apk,*/*" class="hidden" />
+          <div class="composer-tools">
+            <button id="btn-pick-photo" class="tool-btn" title="ارسال عکس" aria-label="ارسال عکس">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+            </button>
+            <button id="btn-pick-video" class="tool-btn" title="ارسال ویدیو یا فایل" aria-label="ارسال ویدیو یا فایل">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2" ry="2"/></svg>
+            </button>
+            <button id="btn-open-forward" class="tool-btn" title="فروارد پیام" aria-label="فروارد پیام">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 17 20 12 15 7"/><path d="M4 18v-2a4 4 0 0 1 4-4h12"/></svg>
+            </button>
+          </div>
+          <textarea id="composer-input" rows="1" placeholder="پیام یا کپشن"></textarea>
+          <button id="btn-send" class="btn-send" title="ارسال" aria-label="ارسال پیام">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+          </button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- Floating Liquid Glass Bottom Dock -->
+    <nav id="bottom-nav" class="bottom-nav">
+      <span id="nav-glass-lens" class="nav-glass-lens" aria-hidden="true"></span>
+      <button class="nav-btn active" data-tab="inbox">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <small>پیوی‌ها</small>
+      </button>
+      <button class="nav-btn" data-tab="drafts">
+        <div class="nav-icon-wrap">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <b id="nav-draft-badge" class="nav-badge hidden">0</b>
+        </div>
+        <small>پیش‌نویس‌ها</small>
+      </button>
+      <button class="nav-btn" data-tab="kb">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        <small>دیتابیس</small>
+      </button>
+      <button class="nav-btn" data-tab="settings">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <small>تنظیمات</small>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Slide-up Forward Modal -->
+  <div id="modal-forward" class="modal sheet hidden">
+    <div class="modal-card">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="modal-head">
+        <h3 id="forward-modal-title">فروارد پیام</h3>
+        <button id="btn-close-forward" class="icon-btn small" aria-label="بستن">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="forward-step-sources">
+          <input id="forward-source-search" type="search" placeholder="جستجوی کانال، گروه، پیام‌های ذخیره‌شده..." />
+          <div id="forward-sources-list" class="modal-list mt-10"></div>
+        </div>
+        <div id="forward-step-messages" class="hidden">
+          <div class="row-between mb-8">
+            <button id="btn-forward-back-sources" class="btn-secondary small">→ تغییر منبع</button>
+            <span id="forward-source-title" class="muted small-text"></span>
+          </div>
+          <div class="search-row">
+            <input id="forward-msg-search" type="search" placeholder="جستجو در پیام‌های این منبع..." />
+            <button id="btn-forward-msg-search" class="btn-secondary small">بگرد</button>
+          </div>
+          <div id="forward-msgs-list" class="modal-list mt-10"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <label class="checkbox-label">
+          <input id="forward-drop-author" type="checkbox" />
+          <span>فروارد بدون نام منبع (کپی تمیز)</span>
+        </label>
+        <button id="btn-confirm-forward" class="btn-primary">ارسال فروارد (<span id="forward-count">0</span>)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-up Analyze & Learn Modal -->
+  <div id="modal-analyze" class="modal sheet hidden">
+    <div class="modal-card">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="modal-head">
+        <h3>تحلیل و یادگیری از این چت</h3>
+        <button id="btn-close-analyze" class="icon-btn small" aria-label="بستن">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="analyze-loading" class="analyze-loading hidden">
+          <div class="spinner"></div>
+          <span>هوش مصنوعی در حال مطالعه مکالمه و فایل‌های ارسالی شماست...</span>
+        </div>
+        <div id="analyze-form" class="analyze-form hidden">
+          <div id="analyze-summary-box" class="analyze-callout"></div>
+          <div class="field-grid">
+            <div>
+              <label class="field-label">دسته</label>
+              <input id="an-category" type="text" />
+            </div>
+            <div>
+              <label class="field-label">اپلیکیشن</label>
+              <input id="an-app" type="text" placeholder="مثلاً Alight Motion" />
+            </div>
+          </div>
+          <div>
+            <label class="field-label">خلاصه مشکل هنرجو</label>
+            <input id="an-summary" type="text" />
+          </div>
+          <div>
+            <label class="field-label">نمونه سوالاتی که هنرجوها می‌پرسند</label>
+            <textarea id="an-samples" rows="2"></textarea>
+          </div>
+          <div>
+            <label class="field-label">پاسخ استاندارد پیشنهادی ایجنت</label>
+            <textarea id="an-answer" rows="4"></textarea>
+          </div>
+          <div>
+            <label class="field-label">کلمات کلیدی</label>
+            <input id="an-keywords" type="text" />
+          </div>
+          <div id="an-forwards-section">
+            <label class="field-label">فایل‌ها / پیام‌هایی که در موارد مشابه باید فروارد شوند:</label>
+            <div id="an-forwards-list" class="modal-list"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="btn-cancel-analyze" class="btn-secondary">انصراف</button>
+        <button id="btn-save-analyze" class="btn-primary">ذخیره در دیتابیس</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox -->
+  <div id="modal-lightbox" class="modal hidden" onclick="this.classList.add('hidden')">
+    <img id="lightbox-img" class="lightbox-img" alt="" />
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/static/app.js?v=16"></script>
+</body>
+</html>

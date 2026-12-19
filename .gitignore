@@ -1,0 +1,36 @@
+# Secrets & environment
+.env
+.env.*
+!.env.example
+
+# Databases, Telethon sessions & user exports (NEVER commit)
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.session
+*.session-journal
+data/*
+!data/.gitkeep
+exports/*
+!exports/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Node / Cloudflare Wrangler
+node_modules/
+.wrangler/
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
