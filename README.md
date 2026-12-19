@@ -38,9 +38,7 @@
 
 ## Preview
 
-| Telegram Mini App (Inbox, AI Drafts & KB) | Automatic Off-Hours Profile Switch |
-| :---: | :---: |
-| <img src="docs/images/mini-app-preview.jpg" alt="Mini App Preview" width="100%" /> | <img src="docs/images/auto-offhours.jpg" alt="Auto Off-Hours Profile" width="100%" /> |
+https://github.com/user-attachments/assets/c33c318d-3fe5-4e12-a030-9381c459b00e
 
 ## Architecture
 
