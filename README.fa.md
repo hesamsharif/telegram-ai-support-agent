@@ -42,9 +42,7 @@
 
 </div>
 
-| مینی‌اپ اختصاصی تلگرام (چت‌ها، پیش‌نویس AI و دانش) | تغییر خودکار پروفایل در ساعات تعطیل |
-| :---: | :---: |
-| <img src="docs/images/mini-app-preview.jpg" alt="پیش‌نمایش مینی‌اپ" width="100%" /> | <img src="docs/images/auto-offhours.jpg" alt="تغییر خودکار پروفایل شبانه" width="100%" /> |
+https://github.com/user-attachments/assets/c33c318d-3fe5-4e12-a030-9381c459b00e
 
 <div dir="rtl">
 
