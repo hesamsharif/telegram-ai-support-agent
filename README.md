@@ -5,6 +5,10 @@
 <h1 align="center">Telegram AI Support Agent</h1>
 
 <p align="center">
+  <strong>English</strong> · <a href="README.fa.md">فارسی (Persian)</a>
+</p>
+
+<p align="center">
   <strong>24/7 RAG-powered Telegram support userbot + Control Bot + Apple-style Telegram Mini App</strong>
 </p>
 
